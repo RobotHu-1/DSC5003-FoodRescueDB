@@ -39,6 +39,10 @@ Run the suites sequentially. A successful core run ends with `ALL 45 CORE CHECKS
 | Close an administrator-delegated batch | Original creator and delegated provider are preserved |
 | Set remaining inventory below zero | PostgreSQL rejects the update |
 
+## SQL reproductions
+
+Follow the [SQL lab](../sql/README.md) to compare a freshly migrated database with a standalone installation, exercise a successful reservation and duplicate rollback, observe two real sessions competing for stock, and capture repeated index plans. Run `queries.sql` after the walkthrough to see one student-history row and an empty inventory-mismatch result. Each automated reservation check raises on unexpected state. The schema comparator exits with a diff when the two databases disagree.
+
 ## Frontend build
 
 From `FoodRescueDB-frontend`:

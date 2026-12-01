@@ -1,0 +1,153 @@
+BEGIN
+CREATE SCHEMA
+SET
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+INSERT 0 1001
+INSERT 0 100
+INSERT 0 100000
+ANALYZE
+PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit|8192|128MB
+collected|100
+expired|99900
+DROP INDEX
+Without status index: warmup, then five measured runs
+Sort  (cost=2284.44..2284.70 rows=103 width=55) (actual time=3.784..3.787 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Sort Method: quicksort  Memory: 32kB
+  Buffers: shared hit=1031
+  ->  Seq Scan on reservations  (cost=0.00..2281.00 rows=103 width=55) (actual time=0.046..3.764 rows=100 loops=1)
+        Filter: (status = 'collected'::reservation_status)
+        Rows Removed by Filter: 99900
+        Buffers: shared hit=1031
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.286 ms
+Execution Time: 3.803 ms
+Sort  (cost=2284.44..2284.70 rows=103 width=55) (actual time=3.993..3.997 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Sort Method: quicksort  Memory: 32kB
+  Buffers: shared hit=1031
+  ->  Seq Scan on reservations  (cost=0.00..2281.00 rows=103 width=55) (actual time=0.068..3.980 rows=100 loops=1)
+        Filter: (status = 'collected'::reservation_status)
+        Rows Removed by Filter: 99900
+        Buffers: shared hit=1031
+Planning Time: 0.069 ms
+Execution Time: 4.011 ms
+Sort  (cost=2284.44..2284.70 rows=103 width=55) (actual time=4.040..4.043 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Sort Method: quicksort  Memory: 32kB
+  Buffers: shared hit=1031
+  ->  Seq Scan on reservations  (cost=0.00..2281.00 rows=103 width=55) (actual time=0.046..4.027 rows=100 loops=1)
+        Filter: (status = 'collected'::reservation_status)
+        Rows Removed by Filter: 99900
+        Buffers: shared hit=1031
+Planning Time: 0.061 ms
+Execution Time: 4.056 ms
+Sort  (cost=2284.44..2284.70 rows=103 width=55) (actual time=3.844..3.846 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Sort Method: quicksort  Memory: 32kB
+  Buffers: shared hit=1031
+  ->  Seq Scan on reservations  (cost=0.00..2281.00 rows=103 width=55) (actual time=0.043..3.832 rows=100 loops=1)
+        Filter: (status = 'collected'::reservation_status)
+        Rows Removed by Filter: 99900
+        Buffers: shared hit=1031
+Planning Time: 0.063 ms
+Execution Time: 3.856 ms
+Sort  (cost=2284.44..2284.70 rows=103 width=55) (actual time=3.586..3.588 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Sort Method: quicksort  Memory: 32kB
+  Buffers: shared hit=1031
+  ->  Seq Scan on reservations  (cost=0.00..2281.00 rows=103 width=55) (actual time=0.043..3.573 rows=100 loops=1)
+        Filter: (status = 'collected'::reservation_status)
+        Rows Removed by Filter: 99900
+        Buffers: shared hit=1031
+Planning Time: 0.055 ms
+Execution Time: 3.599 ms
+Sort  (cost=2284.44..2284.70 rows=103 width=55) (actual time=3.552..3.554 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Sort Method: quicksort  Memory: 32kB
+  Buffers: shared hit=1031
+  ->  Seq Scan on reservations  (cost=0.00..2281.00 rows=103 width=55) (actual time=0.041..3.541 rows=100 loops=1)
+        Filter: (status = 'collected'::reservation_status)
+        Rows Removed by Filter: 99900
+        Buffers: shared hit=1031
+Planning Time: 0.054 ms
+Execution Time: 3.565 ms
+CREATE INDEX
+With status index: warmup, then five measured runs
+Incremental Sort  (cost=2.20..187.79 rows=103 width=55) (actual time=0.049..0.092 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Presorted Key: created_at
+  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=100 read=3
+  ->  Index Scan using ix_reservations_status_reserved on reservations  (cost=0.42..183.16 rows=103 width=55) (actual time=0.023..0.078 rows=100 loops=1)
+        Index Cond: (status = 'collected'::reservation_status)
+        Buffers: shared hit=100 read=3
+Planning:
+  Buffers: shared hit=4 read=1
+Planning Time: 0.386 ms
+Execution Time: 0.107 ms
+Incremental Sort  (cost=2.20..187.79 rows=103 width=55) (actual time=0.026..0.062 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Presorted Key: created_at
+  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=103
+  ->  Index Scan using ix_reservations_status_reserved on reservations  (cost=0.42..183.16 rows=103 width=55) (actual time=0.006..0.050 rows=100 loops=1)
+        Index Cond: (status = 'collected'::reservation_status)
+        Buffers: shared hit=103
+Planning Time: 0.046 ms
+Execution Time: 0.070 ms
+Incremental Sort  (cost=2.20..187.79 rows=103 width=55) (actual time=0.022..0.055 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Presorted Key: created_at
+  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=103
+  ->  Index Scan using ix_reservations_status_reserved on reservations  (cost=0.42..183.16 rows=103 width=55) (actual time=0.005..0.044 rows=100 loops=1)
+        Index Cond: (status = 'collected'::reservation_status)
+        Buffers: shared hit=103
+Planning Time: 0.041 ms
+Execution Time: 0.063 ms
+Incremental Sort  (cost=2.20..187.79 rows=103 width=55) (actual time=0.017..0.041 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Presorted Key: created_at
+  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=103
+  ->  Index Scan using ix_reservations_status_reserved on reservations  (cost=0.42..183.16 rows=103 width=55) (actual time=0.005..0.032 rows=100 loops=1)
+        Index Cond: (status = 'collected'::reservation_status)
+        Buffers: shared hit=103
+Planning Time: 0.038 ms
+Execution Time: 0.049 ms
+Incremental Sort  (cost=2.20..187.79 rows=103 width=55) (actual time=0.014..0.033 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Presorted Key: created_at
+  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=103
+  ->  Index Scan using ix_reservations_status_reserved on reservations  (cost=0.42..183.16 rows=103 width=55) (actual time=0.004..0.023 rows=100 loops=1)
+        Index Cond: (status = 'collected'::reservation_status)
+        Buffers: shared hit=103
+Planning Time: 0.034 ms
+Execution Time: 0.039 ms
+Incremental Sort  (cost=2.20..187.79 rows=103 width=55) (actual time=0.024..0.043 rows=100 loops=1)
+  Sort Key: created_at DESC, id DESC
+  Presorted Key: created_at
+  Full-sort Groups: 4  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=103
+  ->  Index Scan using ix_reservations_status_reserved on reservations  (cost=0.42..183.16 rows=103 width=55) (actual time=0.014..0.032 rows=100 loops=1)
+        Index Cond: (status = 'collected'::reservation_status)
+        Buffers: shared hit=103
+Planning Time: 0.036 ms
+Execution Time: 0.050 ms
+ROLLBACK

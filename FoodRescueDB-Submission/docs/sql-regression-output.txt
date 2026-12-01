@@ -1,0 +1,102 @@
+DONE: 1 admin (id 1), 6 providers, 6 students, 200 batches {'available': 120, 'exhausted': 0, 'closed': 80}
+Demo accounts ensured; kept 200 existing demo batches.
+PASS health check
+PASS register provider Smoke Provider
+PASS password hash hidden
+PASS login provider
+PASS register student Smoke Student 0
+PASS password hash hidden
+PASS login student
+PASS register student Smoke Student 1
+PASS password hash hidden
+PASS login student
+PASS register student Smoke Student 2
+PASS password hash hidden
+PASS login student
+PASS user directory blocked for student
+PASS food publication
+PASS provider from JWT
+PASS initial inventory
+PASS food list
+PASS published batch listed
+PASS one-portion reservation
+PASS six-character pickup code
+PASS lifetime duplicate blocked
+PASS provider reservation list
+PASS code hidden in provider list
+PASS provider reservation detail
+PASS code hidden in provider detail
+PASS collection
+PASS pickup code single use
+PASS concurrency batch publication
+PASS concurrent last-item reservation
+PASS concurrent inventory result
+PASS CORS preflight
+ALL SMOKE TESTS PASSED
+Cleaned up smoke-test records
+PASS [1] student cannot publish (403)
+PASS [2] student cannot collect (403)
+PASS [3] provider publishes; created_by set
+PASS [4] provider list filtered to own (1 batches)
+PASS [5] student reserves via token
+PASS [6] student list filtered to own reservations
+PASS [7] wrong provider cannot collect (403)
+PASS [8] admin on-behalf-of audit fields set
+PASS [9] non-admin on_behalf_of rejected (400)
+
+ALL AUTH TESTS PASSED
+PASS [1] concurrent no-oversell
+PASS [2] duplicate rejected; inventory rollback verified
+PASS [3] past-deadline rejected
+PASS [4] collect single-use
+PASS [5] expired lazy update
+
+ALL CONCURRENCY TESTS PASSED
+PASS 01 API health
+PostgreSQL 17.12
+PASS 02 existing available batches have provider owners: []
+PASS 03 missing token rejected
+PASS 04 forged token rejected
+PASS 05 public admin registration rejected
+PASS 06 student user directory rejected
+PASS 07 student publication rejected
+PASS 08 admin must choose a provider
+PASS 09 mixed timezone returns 422
+PASS 10 missing timezone returns 422
+PASS 11 blank title returns 422
+PASS 12 blank location returns 422
+PASS 13 blank unit returns 422
+PASS 14 invalid pickup order returns 422
+PASS 15 zero quantity returns 422
+PASS 16 blank full name rejected
+PASS 17 delegated publication
+PASS 18 closing preserves original publication provenance
+PASS 19 other provider cannot close an already closed batch
+PASS 20 closed batch reservation rejected
+PASS 21 reservation and six-character code
+PASS 22 duplicate reservation rejected
+PASS 23 duplicate transaction restores inventory
+PASS 24 only students can reserve
+PASS 25 wrong provider collection rejected
+PASS 26 wrong pickup code rejected
+PASS 27 student and admin collection rejected
+PASS 28 code hidden from provider
+PASS 29 code hidden from admin
+PASS 30 other student's reservation hidden
+PASS 31 valid collection and masked response
+PASS 32 pickup code cannot be reused
+PASS 33 early collection rejected
+PASS 34 early rejection keeps reservation active
+PASS 35 expired collection rejected
+PASS 36 expired reservation status
+PASS 37 expired batch reservation rejected
+PASS 38 provider reservation filter
+PASS 39 filter cannot bypass student ownership
+PASS 40 20 concurrent students compete for 3 portions: exactly 3 successes
+PASS 41 concurrent inventory and reservation count agree
+PASS 42 10 concurrent duplicate requests create exactly one reservation
+PASS 43 concurrent duplicates decrement stock once
+PASS 44 8 concurrent collections succeed exactly once
+PASS 45 database rejects negative inventory
+ALL 45 CORE CHECKS PASSED
+Removed verification records

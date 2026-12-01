@@ -4,6 +4,10 @@ FoodRescueDB is a campus surplus-food reservation system. Providers publish food
 
 The application uses React, TypeScript and Ant Design for the interface, FastAPI and SQLAlchemy for the API, and PostgreSQL with Alembic for persistent storage and schema migrations.
 
+## Database coursework
+
+The [SQL lab](sql/README.md) includes the standalone schema, a reservation walkthrough, a two-session contention test and a reproducible index experiment. The default application setup below uses Alembic. See the [design notes](docs/DESIGN.md) for the mapping from business rules to tables and the [validation results](docs/VALIDATION.md) for measured evidence.
+
 ## Requirements
 
 - Python 3.12 or later

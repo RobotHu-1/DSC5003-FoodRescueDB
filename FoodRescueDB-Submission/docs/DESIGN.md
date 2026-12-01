@@ -2,6 +2,15 @@
 
 ## Tables and integrity
 
+```mermaid
+erDiagram
+    USERS ||--o{ FOOD_BATCHES : publishes
+    USERS ||--o{ RESERVATIONS : books
+    FOOD_BATCHES ||--o{ RESERVATIONS : receives
+```
+
+The diagram shows the mandatory ownership relationships. The optional creation-provenance links are listed below.
+
 The schema contains `users`, `food_batches` and `reservations`. Primary keys identify records; foreign keys link batches to providers and reservations to students and batches. Email addresses and pickup codes have uniqueness enforcement.
 
 Database CHECK constraints require `quantity_total > 0` and `0 <= quantity_available <= quantity_total`. NOT NULL constraints protect required columns. PostgreSQL enums restrict role and status values. The database stores user roles as `STUDENT`, `PROVIDER` and `ADMIN`; the API exposes lowercase role values. Batch and reservation status values are lowercase in both layers.
@@ -47,7 +56,21 @@ Reservations record the student as `created_by_user_id` and NULL as `acting_as_u
 | `ix_reservations_status_reserved` | `(status, created_at DESC)` | Status-filtered reservation history |
 | `ix_reservations_food_batch_id` | `food_batch_id` | Batch-to-reservation joins |
 
-The provider and student composite indexes cover their leading owner columns, allowing redundant single-column indexes to be removed. Index names and definitions above match migration head `a1b2c3d4e5f6`. Their purpose describes the intended access pattern; no query-speed benchmark or universal index-use guarantee is claimed. The batch endpoint orders by pickup start, so its provider/creation index does not eliminate that sort.
+The provider and student composite indexes cover their leading owner columns, allowing redundant single-column indexes to be removed. These definitions match migration head `a1b2c3d4e5f6`. The batch endpoint orders by pickup start, so its provider/creation index does not eliminate that sort. The [status-filter experiment](../sql/benchmark.sql) isolates one access pattern. Other indexes serve different predicates or enforce uniqueness.
+
+## From course concepts to application behavior
+
+| Course reading (printed pages) | FoodRescueDB evidence |
+| --- | --- |
+| DSC5003 relational model, p. 13, pp. 19–27 and p. 37 | A provider publishes many batches. Students and batches have a many-to-many relationship represented by `reservations`. Its surrogate primary key identifies the booking, while its student/batch candidate key enforces the lifetime rule. Foreign keys preserve references and the two inventory CHECKs bound the stored count. Follow the ER model above into [executable DDL](../sql/schema.sql) and [unique indexes](../sql/indexes.sql). |
+| DSC5003 introduction and ER, pp. 24–27 and 29–31 | The three tables are the logical model. The status/time B-tree is a physical access path. Student and provider API responses are external representations, including role-specific pickup-code visibility. The [two-session test](../sql/check_reservations.py) demonstrates concurrency control at the final portion. |
+| DSC5003 database applications, pp. 4–5 and 33–35 | React presents the workflow. FastAPI authenticates the caller, validates its role and coordinates a transaction through SQLAlchemy. PostgreSQL enforces keys and bounds. Transactional SQL exposes the point where a failed reservation insert must undo an inventory decrement. |
+
+### Track 1 report and presentation
+
+The project brief identifies Track 1 and performance evaluation as the requirements from page 2 of the supplementary TeamForming document. The following demonstration maps those requirements to repository evidence.
+
+For the Track 1 database application, trace a one-portion booking from the student screen through FastAPI to the conditional UPDATE and INSERT. Show the duplicate failure and the final balance in the [psql walkthrough](../sql/demo_transaction.sql). For performance evaluation, use the five-run table and actual plans in the [validation results](VALIDATION.md). Explain why the status index helps a rare value and why the ID tie-break still requires a sort. The two-session trace provides separate evidence about correctness under contention.
 
 ## Migrations and compatibility
 
