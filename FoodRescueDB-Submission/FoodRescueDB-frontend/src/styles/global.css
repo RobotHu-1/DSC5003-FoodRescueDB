@@ -1,0 +1,372 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+  color: #e5e5e5;
+  -webkit-font-smoothing: antialiased;
+  /* Ambient glow: faint brand-green light from the top-left + a cool echo */
+  background:
+    radial-gradient(circle at 20% 0%, rgba(0, 255, 100, 0.05) 0%, transparent 55%),
+    radial-gradient(circle at 85% 100%, rgba(0, 180, 150, 0.04) 0%, transparent 50%),
+    #0b0f19;
+}
+
+/* Fine noise texture over everything (adds a matte, non-plastic finish) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Swash-style emphasis: italic serif word inside a sans-serif heading. */
+.slip {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Monospace for data: IDs, pickup codes, timestamps, numbers */
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-feature-settings: 'tnum';
+}
+
+.ant-typography code,
+code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Aurora animated background: drifting blurred blobs + rising particles. */
+.aurora {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  animation: aurora-float 20s ease-in-out infinite;
+}
+
+.aurora__blob--1 {
+  width: 420px;
+  height: 420px;
+  background: #16a34a;
+  top: -12%;
+  left: -6%;
+  animation-duration: 22s;
+}
+
+.aurora__blob--2 {
+  width: 360px;
+  height: 360px;
+  background: #0d9488;
+  bottom: -10%;
+  right: -4%;
+  animation-duration: 26s;
+  animation-delay: -8s;
+}
+
+.aurora__blob--3 {
+  width: 300px;
+  height: 300px;
+  background: #4ade80;
+  top: 40%;
+  left: 55%;
+  animation-duration: 18s;
+  animation-delay: -4s;
+  opacity: 0.25;
+}
+
+.aurora__dot {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: #4ade80;
+  opacity: 0;
+  animation: aurora-rise linear infinite;
+}
+
+@keyframes aurora-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(50px, -40px) scale(1.12);
+  }
+  66% {
+    transform: translate(-40px, 30px) scale(0.94);
+  }
+}
+
+@keyframes aurora-rise {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-108vh) translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora__blob,
+  .aurora__dot {
+    animation: none;
+  }
+}
+
+/* --- Sidebar menu --- */
+.ant-menu-dark .ant-menu-item,
+.ant-menu-dark .ant-menu-submenu-title {
+  position: relative;
+  overflow: hidden;
+  height: 68px;
+  line-height: 68px;
+  margin-block: 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.ant-menu-dark .ant-menu-item::before,
+.ant-menu-dark .ant-menu-submenu-title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(74, 222, 128, 0.3) 0%,
+    rgba(74, 222, 128, 0.05) 100%
+  );
+  transform: translateX(-101%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+}
+
+.ant-menu-dark .ant-menu-item:hover::before,
+.ant-menu-dark .ant-menu-submenu-title:hover::before {
+  transform: translateX(0);
+}
+
+.ant-menu-dark .ant-menu-item .ant-menu-item-icon,
+.ant-menu-dark .ant-menu-item .ant-menu-title-content,
+.ant-menu-dark .ant-menu-submenu-title .ant-menu-item-icon,
+.ant-menu-dark .ant-menu-submenu-title .ant-menu-title-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Selected item: no heavy block — a glowing green bar + faint gradient wash */
+.ant-menu-dark .ant-menu-item-selected {
+  background: linear-gradient(
+    90deg,
+    rgba(74, 222, 128, 0.1) 0%,
+    rgba(74, 222, 128, 0.02) 60%,
+    transparent 100%
+  ) !important;
+}
+
+.ant-menu-dark .ant-menu-item-selected .ant-menu-title-content {
+  color: #ffffff;
+}
+
+.ant-menu-dark .ant-menu-item-selected::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 56%;
+  border-radius: 0 2px 2px 0;
+  background: #4ade80;
+  box-shadow: 0 0 10px 2px rgba(74, 222, 128, 0.7);
+  z-index: 1;
+}
+
+.ant-menu-dark .ant-menu-sub .ant-menu-item {
+  height: 68px;
+  line-height: 68px;
+  margin-block: 6px;
+}
+
+.ant-menu-dark .ant-menu-item .ant-menu-item-icon,
+.ant-menu-dark .ant-menu-submenu-title .ant-menu-item-icon {
+  font-size: 20px;
+}
+
+/* --- Cards: frosted glass, highlight edge, soft shadow --- */
+.ant-card {
+  position: relative;
+  background: rgba(20, 24, 33, 0.85) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.ant-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* --- Table: de-line, faint zebra, dimmed header --- */
+.ant-table-wrapper .ant-table-cell {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.ant-table-wrapper .ant-table-container {
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 10px rgba(0, 0, 0, 0.18);
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+  background: rgba(0, 0, 0, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:nth-child(even) > td {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: rgba(74, 222, 128, 0.04) !important;
+}
+
+/* --- Pagination: square-ish buttons, green active state --- */
+.ant-pagination .ant-pagination-item {
+  border-radius: 8px;
+  border: 1px solid #2e2e2e;
+  background: transparent;
+}
+
+.ant-pagination .ant-pagination-item-active {
+  border-color: #4ade80;
+  background: rgba(74, 222, 128, 0.15);
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: #4ade80;
+}
+
+/* --- Ghost close button --- */
+.ant-btn.close-btn {
+  background: transparent;
+  border: 1px solid #3a3a3a;
+  color: #9e9e9e;
+}
+
+.ant-btn.close-btn:hover {
+  color: #ff6b6b !important;
+  border-color: #ff6b6b !important;
+  background: rgba(255, 107, 107, 0.08) !important;
+}
+
+/* --- Form controls: inset feel, clear focus --- */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker,
+.ant-select .ant-select-selector {
+  background: rgba(0, 0, 0, 0.25) !important;
+  border-color: #2a2d35 !important;
+  border-radius: 8px !important;
+}
+
+.ant-input:focus,
+.ant-input-affix-wrapper-focused,
+.ant-input-number-focused,
+.ant-picker-focused,
+.ant-select-focused .ant-select-selector {
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2) !important;
+}
+
+.ant-form-item-label > label {
+  font-size: 14px;
+  color: #e0e0e0;
+  font-weight: 500;
+}
+
+.ant-form-item-label > label.ant-form-item-required::before {
+  color: #ff5252 !important;
+  text-shadow: 0 0 6px rgba(255, 82, 82, 0.5);
+}
+
+.ant-input::placeholder,
+.ant-picker-input > input::placeholder {
+  color: #666 !important;
+  font-size: 13px;
+}
+
+.ant-input-textarea textarea {
+  resize: vertical;
+}
+
+.ant-picker .ant-picker-suffix {
+  color: #8a8f99;
+}
+
+.ant-picker:hover .ant-picker-suffix {
+  color: #22c55e;
+}
+
+/* Primary button: gradient green, glow, lift on hover */
+.ant-btn-primary {
+  background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+  border: none !important;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+  transition: all 0.2s ease;
+}
+
+.ant-btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+}
