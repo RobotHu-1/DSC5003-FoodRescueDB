@@ -68,9 +68,13 @@ The provider and student composite indexes cover their leading owner columns, al
 
 ### Track 1 report and presentation
 
-The project brief identifies Track 1 and performance evaluation as the requirements from page 2 of the supplementary TeamForming document. The following demonstration maps those requirements to repository evidence.
+The team's completed `TeamForming.docx` selects Track 1 (Database Application Development). The project description on page 2 emphasizes transaction consistency, food-batch traceability and database performance evaluation.
 
-For the Track 1 database application, trace a one-portion booking from the student screen through FastAPI to the conditional UPDATE and INSERT. Show the duplicate failure and the final balance in the [psql walkthrough](../sql/demo_transaction.sql). For performance evaluation, use the five-run table and actual plans in the [validation results](VALIDATION.md). Explain why the status index helps a rare value and why the ID tie-break still requires a sort. The two-session trace provides separate evidence about correctness under contention.
+| Project objective | Evidence to show |
+| --- | --- |
+| Transaction consistency | Run the [booking walkthrough](../sql/demo_transaction.sql) to show how a duplicate reservation rolls back the stock change. Then use the [two psql sessions](../sql/README.md#two-psql-sessions-for-the-last-portion) to observe two students competing for one portion. |
+| Food-batch traceability | Follow a student's reservation through `reservations.food_batch_id` to the batch and through `food_batches.provider_id` to its provider. The [example queries](../sql/queries.sql) show the joins. The creation fields above identify who originally published the batch. |
+| Database performance evaluation | Present the [five-run comparison](VALIDATION.md#status-filtered-reservation-history) alongside the [execution plans](index-plans.txt). The status/time index finds the rare collected rows and PostgreSQL sorts within creation-time groups to satisfy the ID tie-break. |
 
 ## Migrations and compatibility
 

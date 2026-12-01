@@ -100,3 +100,26 @@ PASS 44 8 concurrent collections succeed exactly once
 PASS 45 database rejects negative inventory
 ALL 45 CORE CHECKS PASSED
 Removed verification records
+
+SQL lab verification on PostgreSQL 17.12
+PASS public schema dumps match (excluding migration bookkeeping and access metadata)
+PASS conditional UPDATE returns the batch
+PASS INSERT returns a reservation
+PASS COMMIT persists stock and row
+PASS duplicate attempt provisionally consumes stock
+PASS distinct code hits lifetime student/batch uniqueness (23505)
+PASS ROLLBACK restores quantity and status
+PASS session A claims the last portion
+PASS pickup-code collision returns no row
+PASS fresh code succeeds without a second decrement
+PASS session B waits on session A
+PASS B rechecks the predicate and returns zero rows
+PASS one portion, one reservation, zero remaining
+PASS browse excludes exhausted batch
+PASS student history traces both bookings to their batches and provider in order
+PASS inventory reconciliation has no mismatches
+PASS reconciliation detects an excess portion
+PASS psql session B blocked on psql session A before COMMIT
+B_updated_rows 0
+quantity_available|status|reservations
+0|exhausted|1

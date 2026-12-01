@@ -37,6 +37,44 @@ python check_reservations.py
 
 Both sessions use READ COMMITTED and the same prepared SQL as the walkthrough. A decrements the last portion, then inserts. B attempts the same UPDATE for a different student. The driver observes A in B's blocking-PID list before allowing A to commit. B wakes, rechecks the updated row, gets zero rows and rolls back without inserting. A missing wait, wrong constraint, extra reservation or incorrect balance fails the test. The fixed pickup codes make collision handling reproducible. The application generates random codes and tries at most three inserts after one successful decrement.
 
+### Two psql sessions for the last portion
+
+Use the same disposable database in two terminals. The single-session walkthrough uses the rice boxes, so the separate `Last portion` fixture is still available. Start `psql -X -v ON_ERROR_STOP=1 -d fr_sql` from this directory in both terminals. Run this setup in each session while the fixture's pickup window is open.
+
+```sql
+\i reserve_portion.sql
+\i insert_reservation.sql
+SELECT id AS batch FROM food_batches WHERE title = 'Last portion' \gset
+```
+
+1. In A, reserve the portion for Lee and keep the transaction open.
+
+   ```sql
+   SELECT id AS student FROM users WHERE email = 'lee@example.invalid' \gset
+   BEGIN ISOLATION LEVEL READ COMMITTED;
+   EXECUTE reserve_portion(:batch);
+   EXECUTE insert_reservation(:batch, :student, 'DEMC22');
+   ```
+
+2. In B, start Pat's request. The stock update waits on A before the request reaches the student-specific insert.
+
+   ```sql
+   BEGIN ISOLATION LEVEL READ COMMITTED;
+   EXECUTE reserve_portion(:batch);
+   ```
+
+3. In A, run `COMMIT;`. B's update now returns zero rows. In B, take the application's out-of-stock branch and check the committed result.
+
+   ```sql
+   ROLLBACK;
+   SELECT b.quantity_available, b.status, count(r.id) AS reservations
+   FROM food_batches b LEFT JOIN reservations r ON r.food_batch_id = b.id
+   WHERE b.id = :batch
+   GROUP BY b.id;
+   ```
+
+The result is `0 | exhausted | 1`. Each run consumes this fixture. For repeated demonstrations, start with a freshly initialized and seeded lab database or run `check_reservations.py`, which creates its own fixtures.
+
 ## Index experiment
 
 ```sh

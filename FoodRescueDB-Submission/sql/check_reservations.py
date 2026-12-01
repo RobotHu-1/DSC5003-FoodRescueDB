@@ -106,7 +106,9 @@ def main():
             require(state(last) == (0, "exhausted", 1), "one portion, one reservation, zero remaining")
             reports = a.execute(source("queries.sql"))
             require([row[1] for row in reports] == ["Rice boxes"], "browse excludes exhausted batch")
-            require(reports.nextset() and len(reports.fetchall()) == 2, "student history includes both bookings")
+            history = reports.fetchall() if reports.nextset() else []
+            require([(row[4], row[5]) for row in history] == [(last, "Campus Kitchen"), (rice, "Campus Kitchen")],
+                    "student history traces both bookings to their batches and provider in order")
             require(reports.nextset() and reports.fetchall() == [], "inventory reconciliation has no mismatches")
             # Negative control: individually legal counts can still disagree across tables.
             begin(a)
